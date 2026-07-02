@@ -106,13 +106,13 @@ export function railViewProj(points, u, aspect, lookCenterY) {
  * @param {number} dt seconds
  */
 export function stepFreeFlight(state, input, dt) {
-  const TURN = 1.0, PITCH_RATE = 0.8, ACCEL = 26, MIN_SPD = 16, MAX_SPD = 130;
+  const TURN = 1.0, PITCH_RATE = 0.8, ACCEL = 13, MIN_SPD = 8, MAX_SPD = 65;
   state.yaw += (input.yaw || 0) * TURN * dt;
   state.pitch += (input.pitch || 0) * PITCH_RATE * dt;
   state.pitch = Math.max(-1.2, Math.min(1.2, state.pitch));
   state.speed += (input.throttle || 0) * ACCEL * dt;
   // gravity-ish: diving (negative pitch) gains speed, climbing bleeds it
-  state.speed += -Math.sin(state.pitch) * 14 * dt;
+  state.speed += -Math.sin(state.pitch) * 7 * dt;
   state.speed = Math.max(MIN_SPD, Math.min(MAX_SPD, state.speed));
   const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
   const dir = [

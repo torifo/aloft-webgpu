@@ -358,7 +358,7 @@ async function start() {
       if (freeMode) {
         // seed free state from current rail position
         const a = railViewProj(scene.path, railU, 1, scene.mesh.maxH * 0.4);
-        freeState = { pos: [...a.eye], yaw: Math.atan2(a.target[2] - a.eye[2], a.target[0] - a.eye[0]), pitch: 0.0, speed: 48 };
+        freeState = { pos: [...a.eye], yaw: Math.atan2(a.target[2] - a.eye[2], a.target[0] - a.eye[0]), pitch: 0.0, speed: 24 };
       }
       updateHud();
       e.preventDefault();
@@ -446,7 +446,7 @@ async function start() {
 
     // speed feel 0..1 (free mode reaches higher)
     const tgt = mode === "glide"
-      ? (freeMode ? Math.min(1, (curSpeed - 30) / 290) * 0.6 : 0.0)
+      ? (freeMode ? Math.min(1, (curSpeed - 15) / 145) * 0.6 : 0.0)
       : 0.0;
     speed01 += (tgt - speed01) * Math.min(1, dt * 3);
 

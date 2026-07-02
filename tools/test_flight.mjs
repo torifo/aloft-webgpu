@@ -63,13 +63,13 @@ const finite3 = (p) => p.every(Number.isFinite);
 
 // 5) free-flight integrator: bounded speed, finite state, dive gains speed
 {
-  const st = { pos: [0, 100, 0], yaw: 0, pitch: 0, speed: 90 };
+  const st = { pos: [0, 100, 0], yaw: 0, pitch: 0, speed: 45 };
   for (let i = 0; i < 200; i++) stepFreeFlight(st, { pitch: 0, yaw: 0.2, throttle: 0 }, 0.016);
   assert.ok(finite3(st.pos) && Number.isFinite(st.speed));
-  assert.ok(st.speed >= 30 && st.speed <= 320, "speed clamped");
+  assert.ok(st.speed >= 15 && st.speed <= 160, "speed clamped");
 
   // negative pitch = nose down = dive; should descend and gain speed, no NaN
-  const st2 = { pos: [0, 500, 0], yaw: 0, pitch: 0, speed: 90 };
+  const st2 = { pos: [0, 500, 0], yaw: 0, pitch: 0, speed: 45 };
   const before = st2.speed;
   for (let i = 0; i < 60; i++) stepFreeFlight(st2, { pitch: -0.8, yaw: 0, throttle: 0 }, 0.016);
   assert.ok(Number.isFinite(st2.speed) && st2.pos[1] < 500, "dive descends");
