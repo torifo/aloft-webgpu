@@ -66,3 +66,11 @@ node tools/fetch_dem.mjs            # re-fetch and convert the 5 places
 node tools/fetch_dem.mjs --fallback # use procedural generation instead
 ```
 > The actual rendering and flight feel are confirmed visually in a WebGPU browser.
+
+## License
+
+© 2026 torifo. All rights reserved.
+
+No part of this project may be used, modified, or redistributed without permission.
+
+The elevation data (AWS Terrain Tiles) remains under the terms of its providers.

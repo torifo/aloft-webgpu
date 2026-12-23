@@ -62,3 +62,11 @@ node tools/fetch_dem.mjs            # 5 名所を再取得・変換
 node tools/fetch_dem.mjs --fallback # 手続き生成で代替
 ```
 > 実際の描画・飛行感は WebGPU ブラウザでの目視確認が前提。
+
+## ライセンス
+
+© 2026 torifo. All rights reserved.
+
+無断での利用・改変・再配布はできません。
+
+地形に使っている標高データ（AWS Terrain Tiles）は、提供元の利用条件に従います。
