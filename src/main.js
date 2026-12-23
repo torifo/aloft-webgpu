@@ -271,7 +271,7 @@ async function start() {
 
     const waterNorm = meta?.waterLevel ?? 0.05;
     const waterY = mesh.minH + (mesh.maxH - mesh.minH) * waterNorm;
-    const wq = buildWaterQuad(waterY, span * 1.4);
+    const wq = buildWaterQuad(waterY, span * 4);
     const wvb = device.createBuffer({ size: wq.vertices.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(wvb, 0, wq.vertices);
     const wib = device.createBuffer({ size: wq.indices.byteLength, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST });
@@ -286,8 +286,8 @@ async function start() {
       vbuf, ibuf, indexCount: mesh.indexCount,
       waterY, wvb, wib, waterTint: tint,
       path, fogFar: span * 2.2,
-      // snowStart normalized: place snow line ~70% of elevation (less for fjord/guilin)
-      snowStart: id === "fjord" || id === "guilin" ? 0.85 : 0.62,
+      // snow line as a fraction of the elevation range (2 = no snow)
+      snowStart: { fjord: 0.85, guilin: 2, grandcanyon: 2, himalaya: 0.45 }[id] ?? 0.62,
     };
     sceneCache.set(id, s);
     return s;

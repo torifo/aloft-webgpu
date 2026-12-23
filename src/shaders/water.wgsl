@@ -34,6 +34,15 @@ fn noise(p : vec2<f32>) -> f32 {
              mix(hash2(i + vec2<f32>(0.0,1.0)), hash2(i + vec2<f32>(1.0,1.0)), u.x), u.y);
 }
 
+// Colour of the horizon. sky / water / terrain fade to this same value so the
+// far edge of the water and the sky meet without a seam.
+fn horizonColor(tod : f32) -> vec3<f32> {
+  let day = smoothstep(0.0, 0.5, 1.0 - abs(tod - 0.5) * 2.0);
+  let gold = max(smoothstep(0.45, 0.0, abs(tod - 0.27)), smoothstep(0.45, 0.0, abs(tod - 0.73)));
+  let base = mix(vec3<f32>(0.06, 0.08, 0.16), vec3<f32>(0.72, 0.82, 0.92), day);
+  return mix(base, vec3<f32>(0.97, 0.84, 0.74), gold * 0.7);
+}
+
 @fragment
 fn fs_main(in : VOut) -> @location(0) vec4<f32> {
   let t = u.params.x;
@@ -62,9 +71,8 @@ fn fs_main(in : VOut) -> @location(0) vec4<f32> {
 
   // distance fog toward horizon
   let dist = length(u.camPos.xyz - in.world);
-  let fog = smoothstep(u.params.z * 0.2, u.params.z * 0.95, dist);
-  let fogCol = mix(vec3<f32>(0.10,0.14,0.22), vec3<f32>(0.80,0.84,0.90), day);
-  col = mix(col, fogCol, fog * 0.85);
+  let fog = smoothstep(u.params.z * 0.1, u.params.z * 0.7, dist);
+  col = mix(col, horizonColor(tod), fog);
 
   return vec4<f32>(col, 0.92);
 }

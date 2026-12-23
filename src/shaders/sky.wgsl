@@ -34,25 +34,28 @@ fn rayDir(ndc : vec2<f32>) -> vec3<f32> {
   return normalize(fw - nw);
 }
 
+// Colour of the horizon. sky / water / terrain fade to this same value so the
+// far edge of the water and the sky meet without a seam.
+fn horizonColor(tod : f32) -> vec3<f32> {
+  let day = smoothstep(0.0, 0.5, 1.0 - abs(tod - 0.5) * 2.0);
+  let gold = max(smoothstep(0.45, 0.0, abs(tod - 0.27)), smoothstep(0.45, 0.0, abs(tod - 0.73)));
+  let base = mix(vec3<f32>(0.06, 0.08, 0.16), vec3<f32>(0.72, 0.82, 0.92), day);
+  return mix(base, vec3<f32>(0.97, 0.84, 0.74), gold * 0.7);
+}
+
 // Golden-hour palette interpolated by time-of-day (0=night,0.5=noon,1=night).
 fn skyGradient(dir : vec3<f32>, tod : f32) -> vec3<f32> {
-  let up = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
   // day vs golden vs night anchors
   let zenithDay = vec3<f32>(0.18, 0.40, 0.78);
-  let horizonDay = vec3<f32>(0.72, 0.82, 0.92);
   let zenithGold = vec3<f32>(0.10, 0.18, 0.42);
-  let horizonGold = vec3<f32>(0.98, 0.62, 0.34);
   let zenithNight = vec3<f32>(0.02, 0.03, 0.08);
-  let horizonNight = vec3<f32>(0.06, 0.08, 0.16);
   // daylight factor: 1 at noon, 0 at night
   let day = smoothstep(0.0, 0.5, 1.0 - abs(tod - 0.5) * 2.0);
   // goldenness peaks near sunrise/sunset (tod ~0.25 / ~0.75)
   let gold = max(smoothstep(0.45, 0.0, abs(tod - 0.27)), smoothstep(0.45, 0.0, abs(tod - 0.73)));
   let zenithBright = mix(zenithNight, zenithDay, day);
-  let horizonBright = mix(horizonNight, horizonDay, day);
   let zenith = mix(zenithBright, zenithGold, gold * 0.7);
-  let horizon = mix(horizonBright, horizonGold, gold * 0.85);
-  return mix(horizon, zenith, pow(up, 0.8));
+  return mix(horizonColor(tod), zenith, smoothstep(-0.02, 0.6, dir.y));   // dir.y 0 = horizon
 }
 
 @fragment

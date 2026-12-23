@@ -50,6 +50,15 @@ fn rampColor(tIn : f32) -> vec3<f32> {
   }
 }
 
+// Colour of the horizon. sky / water / terrain fade to this same value so the
+// far edge of the water and the sky meet without a seam.
+fn horizonColor(tod : f32) -> vec3<f32> {
+  let day = smoothstep(0.0, 0.5, 1.0 - abs(tod - 0.5) * 2.0);
+  let gold = max(smoothstep(0.45, 0.0, abs(tod - 0.27)), smoothstep(0.45, 0.0, abs(tod - 0.73)));
+  let base = mix(vec3<f32>(0.06, 0.08, 0.16), vec3<f32>(0.72, 0.82, 0.92), day);
+  return mix(base, vec3<f32>(0.97, 0.84, 0.74), gold * 0.7);
+}
+
 @fragment
 fn fs_main(in : VSOut) -> @location(0) vec4<f32> {
   let n = normalize(in.normal);
@@ -63,6 +72,7 @@ fn fs_main(in : VSOut) -> @location(0) vec4<f32> {
   let span = max(u.range.y - u.range.x, 1e-5);
   let elev = (in.worldY - u.range.x) / span;
   var base = rampColor(elev);
+  var light = shade * u.tint.rgb;   // sun-tinted lighting
 
   // snow caps above snowStart, biased by flatness (snow sticks to gentler slopes)
   let snowStart = u.range.z;
@@ -70,16 +80,16 @@ fn fs_main(in : VSOut) -> @location(0) vec4<f32> {
     let flat = clamp(n.y, 0.0, 1.0);
     let snowAmt = smoothstep(snowStart, snowStart + 0.12, elev) * (0.4 + 0.6 * flat);
     base = mix(base, vec3<f32>(0.97, 0.98, 1.0), snowAmt);
+    // keep snow white: take less of the warm tint and lift its shaded side
+    light = mix(light, (0.35 + 0.65 * shade) * mix(u.tint.rgb, vec3<f32>(1.0), 0.6), snowAmt);
   }
 
-  // sun-tinted lighting
-  var col = base * shade * u.tint.rgb;
+  var col = base * light;
 
   // aerial perspective: fade distant terrain into haze
   let dist = length(u.camPos.xyz - in.world);
   let fog = smoothstep(u.range.w * 0.25, u.range.w * 0.95, dist);
-  let hazeCol = mix(vec3<f32>(0.12, 0.16, 0.26), vec3<f32>(0.80, 0.85, 0.92), day);
-  col = mix(col, hazeCol, fog * 0.9);
+  col = mix(col, horizonColor(tod), fog * 0.9);
 
   return vec4<f32>(col, 1.0);
 }
