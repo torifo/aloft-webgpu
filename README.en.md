@@ -14,6 +14,8 @@ A Soarin'-style flight piece that renders **real DEM (elevation data)** as 3D te
 glides majestically over the world's iconic places. Pick a destination from the **Destinations** menu
 and the glide begins. No backend; the runtime is network-free (terrain is bundled, lightweight).
 
+**Open**: https://torifo.github.io/aloft-webgpu/
+
 ## Screenshots
 
 ![Gliding over Mt. Fuji (real DEM terrain)](docs/screenshots/fuji-glide.jpg)
