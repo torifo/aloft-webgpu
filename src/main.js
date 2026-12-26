@@ -75,7 +75,7 @@ async function start() {
     if (e instanceof WebGPUUnavailable) {
       showFallback(
         "aloft needs WebGPU. Your browser/GPU did not provide it.\n" +
-        "Try a recent Chrome/Edge (or Safari Technology Preview / Firefox Nightly with WebGPU enabled).\n\n" +
+        "Try the latest Chrome, Edge or Safari.\n\n" +
         "Detail: " + e.message);
     } else {
       showFallback("aloft: GPU init error: " + e.message);
