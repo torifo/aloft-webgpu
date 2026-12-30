@@ -18,9 +18,18 @@ const canvas = document.getElementById("gpu");
 const fallback = document.getElementById("fallback");
 const hud = document.getElementById("hud");
 
-function showFallback(msg) {
+function showFallback(msg, unsupported = false) {
   if (canvas) canvas.style.display = "none";
-  if (fallback) { fallback.style.display = "flex"; fallback.textContent = msg; }
+  if (fallback) {
+    fallback.style.display = "flex";
+    for (const el of document.body.children) el.inert = el !== fallback;
+    if (!unsupported) {
+      document.getElementById("fallback-title").textContent = "うまく表示できませんでした";
+      document.getElementById("fallback-next").textContent =
+        "ページを読み込み直してください。それでも変わらないときは、次のブラウザで開いてください。";
+    }
+    document.getElementById("fallback-detail").textContent = "くわしい理由：" + msg;
+  }
   console.warn("[aloft]", msg);
 }
 function setHud(msg) { if (hud) hud.innerHTML = msg; }
@@ -73,10 +82,7 @@ async function start() {
     ({ device, context, format } = await initWebGPU(canvas));
   } catch (e) {
     if (e instanceof WebGPUUnavailable) {
-      showFallback(
-        "aloft needs WebGPU. Your browser/GPU did not provide it.\n" +
-        "Try the latest Chrome, Edge or Safari.\n\n" +
-        "Detail: " + e.message);
+      showFallback(e.message, true);
     } else {
       showFallback("aloft: GPU init error: " + e.message);
     }
